@@ -85,7 +85,11 @@ Use the reusable prompt in:
 docs/codex-deploy-prompt.md
 ```
 
-After this repository is public, replace `<REPOSITORY_URL>` with the GitHub URL.
+Public repository URL:
+
+```text
+https://github.com/luo-qiu/yyapi-codex-proxy-setup
+```
 
 ## Verify locally
 

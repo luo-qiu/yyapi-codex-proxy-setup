@@ -4,7 +4,7 @@ Use this prompt in Codex on another Windows device after replacing the repositor
 
 ```text
 请参考这个 GitHub 项目部署 YYAPI Codex 本地过滤代理：
-<REPOSITORY_URL>
+https://github.com/luo-qiu/yyapi-codex-proxy-setup
 
 目标：
 1. 将 yyapi_proxy.py 安装到当前 Windows 用户的 .codex 目录，也就是 `$env:USERPROFILE\.codex\yyapi_proxy.py`。不要硬编码其他电脑上的用户目录。
