@@ -2,7 +2,17 @@
 
 Add this rule to the global `AGENTS.md` used by Codex on a device.
 
-If another device has not set the YYAPI image key yet, ask the user to run these commands in local PowerShell. Do not ask the user to paste the key into chat.
+If another device has not set the YYAPI image key yet, give the user a concrete beginner-friendly PowerShell tutorial. Do not ask the user to paste the key into chat.
+
+Use wording like this:
+
+1. Press `Win`, type `PowerShell`, and open `Windows PowerShell`.
+2. Copy the three lines below and paste them into PowerShell.
+3. Press `Enter`.
+4. When PowerShell shows `Paste YYAPI key:`, paste the YYAPI key there and press `Enter`.
+5. Close PowerShell after the command finishes.
+
+Commands to provide:
 
 ```powershell
 $key = Read-Host "Paste YYAPI key"

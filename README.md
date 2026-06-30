@@ -20,10 +20,20 @@ The proxy does not print API keys, Authorization headers, or `auth.json` tokens.
 
 ## Quick install on Windows
 
-Open PowerShell in this repository and run:
+If you are new to PowerShell:
+
+1. Open the folder for this repository in File Explorer.
+2. Click the address bar, type `powershell`, and press `Enter`.
+3. Run this command:
 
 ```powershell
 .\scripts\install-windows-task.ps1
+```
+
+If Windows blocks the script because of the execution policy, run this one-time command from the repository folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install-windows-task.ps1
 ```
 
 The installer will:
@@ -64,6 +74,8 @@ For image/imagegen tasks, do not route image generation through this proxy. Use 
 ```text
 docs/global-agents-yyapi-rule.md
 ```
+
+If the device does not have `YYAPI_IMAGE_API_KEY`, Codex should walk the user through opening Windows PowerShell and running the `Read-Host` commands from that document. The key must be pasted into PowerShell, not into chat.
 
 ## Prompt for another Codex device
 
