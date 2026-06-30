@@ -1,5 +1,7 @@
 # YYAPI Codex Proxy Setup
 
+Current version: `0.2.0`
+
 This repository packages a local YYAPI filtering proxy for Codex Desktop on Windows.
 
 The proxy listens on:
@@ -20,6 +22,10 @@ The proxy does not print API keys, Authorization headers, or `auth.json` tokens.
 
 ## Quick install on Windows
 
+### Recommended for laptops: lifecycle mode
+
+Lifecycle mode runs a lightweight watchdog at Windows login. The watchdog starts the YYAPI proxy only while Codex is running, and stops the proxy process it started after Codex exits. This is the best fit for laptops because Windows sleep suspends normal user processes; after wake, the watchdog can restore the proxy when Codex is running again.
+
 If you are new to PowerShell:
 
 1. Open the folder for this repository in File Explorer.
@@ -27,21 +33,37 @@ If you are new to PowerShell:
 3. Run this command:
 
 ```powershell
-.\scripts\install-windows-task.ps1
+.\scripts\install-codex-watchdog.ps1
 ```
 
 If Windows blocks the script because of the execution policy, run this one-time command from the repository folder:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install-windows-task.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\install-codex-watchdog.ps1
 ```
 
 The installer will:
 
 1. Copy `yyapi_proxy.py` to the current user's `.codex` directory.
-2. Create or replace the Windows scheduled task `YYAPI Codex Proxy`.
-3. Start the task immediately.
-4. Verify whether `http://127.0.0.1:17891/v1/models` responds.
+2. Copy `codex-proxy-watchdog.ps1` to the current user's `.codex` directory.
+3. Create or replace the Windows scheduled task `YYAPI Codex Proxy Watchdog`.
+4. Disable the older always-on `YYAPI Codex Proxy` task if it exists.
+5. Start the watchdog task immediately.
+6. Verify whether `http://127.0.0.1:17891/v1/models` responds while Codex is running.
+
+### Always-on mode
+
+Use this older mode only when you want the proxy to start at Windows login whether or not Codex is running:
+
+```powershell
+.\scripts\install-windows-task.ps1
+```
+
+If Windows blocks the script because of the execution policy:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install-windows-task.ps1
+```
 
 For a foreground manual run:
 
@@ -84,6 +106,8 @@ Use the reusable prompt in:
 ```text
 docs/codex-deploy-prompt.md
 ```
+
+For laptops, the prompt asks the other Codex device to prefer lifecycle mode through `scripts/install-codex-watchdog.ps1`.
 
 Public repository URL:
 
