@@ -1,6 +1,6 @@
 # YYAPI Codex Proxy Setup
 
-Current version: `0.2.0`
+Current version: `0.2.1`
 
 This repository packages a local YYAPI filtering proxy for Codex Desktop on Windows.
 
@@ -46,10 +46,12 @@ The installer will:
 
 1. Copy `yyapi_proxy.py` to the current user's `.codex` directory.
 2. Copy `codex-proxy-watchdog.ps1` to the current user's `.codex` directory.
-3. Create or replace the Windows scheduled task `YYAPI Codex Proxy Watchdog`.
-4. Disable the older always-on `YYAPI Codex Proxy` task if it exists.
-5. Start the watchdog task immediately.
-6. Verify whether `http://127.0.0.1:17891/v1/models` responds while Codex is running.
+3. Copy `codex-proxy-watchdog-launcher.vbs` to the current user's `.codex` directory.
+4. Create or replace the Windows scheduled task `YYAPI Codex Proxy Watchdog`.
+5. Launch the watchdog through `wscript.exe` so no PowerShell console window stays visible.
+6. Disable the older always-on `YYAPI Codex Proxy` task if it exists.
+7. Start the watchdog task immediately.
+8. Verify whether `http://127.0.0.1:17891/v1/models` responds while Codex is running.
 
 ### Always-on mode
 

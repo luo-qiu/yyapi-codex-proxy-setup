@@ -9,7 +9,7 @@ https://github.com/luo-qiu/yyapi-codex-proxy-setup
 目标：
 1. 将 yyapi_proxy.py 安装到当前 Windows 用户的 .codex 目录，也就是 `$env:USERPROFILE\.codex\yyapi_proxy.py`。不要硬编码其他电脑上的用户目录。
 2. 如果这台电脑是笔记本，或用户希望代理跟随 Codex 生命周期，请优先运行 `scripts/install-codex-watchdog.ps1`。
-3. lifecycle/watchdog 模式应创建或更新 Windows 任务计划程序任务 `YYAPI Codex Proxy Watchdog`，让 watchdog 在当前用户登录 Windows 时启动。
+3. lifecycle/watchdog 模式应创建或更新 Windows 任务计划程序任务 `YYAPI Codex Proxy Watchdog`，让 watchdog 在当前用户登录 Windows 时启动。应通过 `wscript.exe` 和 `codex-proxy-watchdog-launcher.vbs` 隐藏启动，避免出现 PowerShell 黑框。
 4. watchdog 应在 Codex 运行时启动代理，在 Codex 关闭后关闭由 watchdog 启动的代理。说明：真正睡眠期间 Windows 不会运行普通用户进程；目标是唤醒后 watchdog 能在 Codex 运行时恢复代理。
 5. 如果用户明确需要总是自启代理，再运行旧模式 `scripts/install-windows-task.ps1`，创建或更新任务 `YYAPI Codex Proxy`。
 6. 启动后验证 http://127.0.0.1:17891/v1/models 是否有响应。401 也算代理有响应。

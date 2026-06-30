@@ -4,6 +4,7 @@ param(
     [string]$OldTaskName = "YYAPI Codex Proxy",
     [string]$ProxyScriptPath = (Join-Path $env:USERPROFILE ".codex\yyapi_proxy.py"),
     [string]$WatchdogScriptPath = (Join-Path $env:USERPROFILE ".codex\codex-proxy-watchdog.ps1"),
+    [string]$WatchdogLauncherPath = (Join-Path $env:USERPROFILE ".codex\codex-proxy-watchdog-launcher.vbs"),
     [string]$VerifyUrl = "http://127.0.0.1:17891/v1/models"
 )
 
@@ -94,20 +95,57 @@ function Format-TaskArgument {
     return $Value
 }
 
+function Stop-ExistingWatchdogProcesses {
+    $watchdogProcesses = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+        Where-Object {
+            $_.Name -like "powershell*" -and
+            $_.CommandLine -like "*codex-proxy-watchdog.ps1*"
+        }
+
+    foreach ($process in $watchdogProcesses) {
+        try {
+            Stop-Process -Id $process.ProcessId -Force -ErrorAction SilentlyContinue
+        }
+        catch {
+        }
+    }
+}
+
+function Stop-ExistingProxyProcesses {
+    $proxyProcesses = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+        Where-Object {
+            $_.Name -like "python*" -and
+            $_.CommandLine -like "*yyapi_proxy.py*"
+        }
+
+    foreach ($process in $proxyProcesses) {
+        try {
+            Stop-Process -Id $process.ProcessId -Force -ErrorAction SilentlyContinue
+        }
+        catch {
+        }
+    }
+}
+
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $sourceProxyScript = Join-Path $repoRoot "yyapi_proxy.py"
 $sourceWatchdogScript = Join-Path $repoRoot "scripts\codex-proxy-watchdog.ps1"
+$sourceWatchdogLauncher = Join-Path $repoRoot "scripts\codex-proxy-watchdog-launcher.vbs"
 if (-not (Test-Path $sourceProxyScript)) {
     throw "Cannot find yyapi_proxy.py next to this repository."
 }
 if (-not (Test-Path $sourceWatchdogScript)) {
     throw "Cannot find scripts\codex-proxy-watchdog.ps1 in this repository."
 }
+if (-not (Test-Path $sourceWatchdogLauncher)) {
+    throw "Cannot find scripts\codex-proxy-watchdog-launcher.vbs in this repository."
+}
 
 $targetDirectory = Split-Path -Parent $ProxyScriptPath
 New-Item -ItemType Directory -Path $targetDirectory -Force | Out-Null
 Copy-Item -LiteralPath $sourceProxyScript -Destination $ProxyScriptPath -Force
 Copy-Item -LiteralPath $sourceWatchdogScript -Destination $WatchdogScriptPath -Force
+Copy-Item -LiteralPath $sourceWatchdogLauncher -Destination $WatchdogLauncherPath -Force
 
 $oldTaskStatus = "not found"
 $oldTask = Get-ScheduledTask -TaskName $OldTaskName -ErrorAction SilentlyContinue
@@ -131,21 +169,16 @@ if ($existingTask) {
     Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
 }
 
-$powershellExe = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"
-if (-not (Test-Path $powershellExe)) {
-    $powershellExe = "powershell.exe"
+Stop-ExistingWatchdogProcesses
+Stop-ExistingProxyProcesses
+
+$wscriptExe = Join-Path $env:SystemRoot "System32\wscript.exe"
+if (-not (Test-Path $wscriptExe)) {
+    $wscriptExe = "wscript.exe"
 }
 
-$taskArguments = @(
-    "-NoProfile",
-    "-ExecutionPolicy",
-    "Bypass",
-    "-File",
-    $WatchdogScriptPath
-) | ForEach-Object { Format-TaskArgument $_ }
-
 $currentUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-$action = New-ScheduledTaskAction -Execute $powershellExe -Argument ($taskArguments -join " ")
+$action = New-ScheduledTaskAction -Execute $wscriptExe -Argument (Format-TaskArgument $WatchdogLauncherPath)
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $currentUser
 $principal = New-ScheduledTaskPrincipal -UserId $currentUser -LogonType Interactive -RunLevel Limited
 $settings = New-ScheduledTaskSettingsSet `
@@ -172,6 +205,7 @@ $endpoint = Test-ProxyEndpoint -Url $VerifyUrl
 $pythonPath = Resolve-PythonRunner
 
 Write-Host "TaskName: $TaskName"
+Write-Host "WatchdogLauncherPath: $WatchdogLauncherPath"
 Write-Host "WatchdogScriptPath: $WatchdogScriptPath"
 Write-Host "ProxyScriptPath: $ProxyScriptPath"
 Write-Host "PythonPath: $pythonPath"

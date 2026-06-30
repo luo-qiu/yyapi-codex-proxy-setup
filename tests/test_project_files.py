@@ -12,6 +12,7 @@ class ProjectFileTests(unittest.TestCase):
     def test_watchdog_distribution_files_exist(self):
         expected_files = [
             "scripts/codex-proxy-watchdog.ps1",
+            "scripts/codex-proxy-watchdog-launcher.vbs",
             "scripts/install-codex-watchdog.ps1",
             "CHANGELOG.md",
             "VERSION",
@@ -38,6 +39,18 @@ class ProjectFileTests(unittest.TestCase):
         self.assertIn("New-ScheduledTaskPrincipal", content)
         self.assertIn("-RunLevel Limited", content)
         self.assertIn("Disable-ScheduledTask", content)
+        self.assertIn("Stop-ExistingProxyProcesses", content)
+        self.assertIn("codex-proxy-watchdog.ps1", content)
+        self.assertIn("codex-proxy-watchdog-launcher.vbs", content)
+        self.assertIn("wscript.exe", content)
+
+    def test_watchdog_launcher_starts_powershell_hidden(self):
+        content = self.read("scripts/codex-proxy-watchdog-launcher.vbs")
+
+        self.assertIn("WScript.Shell", content)
+        self.assertIn("powershell.exe", content)
+        self.assertIn("-WindowStyle Hidden", content)
+        self.assertIn(", 0, True", content)
         self.assertIn("codex-proxy-watchdog.ps1", content)
 
     def test_docs_describe_lifecycle_mode_and_current_user_paths(self):
@@ -54,8 +67,8 @@ class ProjectFileTests(unittest.TestCase):
         fixed_user_path = "C:" + "\\Users" + "\\M" + "LTZ"
         self.assertNotIn(fixed_user_path, combined)
 
-    def test_version_is_020(self):
-        self.assertEqual(self.read("VERSION").strip(), "0.2.0")
+    def test_version_is_021(self):
+        self.assertEqual(self.read("VERSION").strip(), "0.2.1")
 
 
 if __name__ == "__main__":

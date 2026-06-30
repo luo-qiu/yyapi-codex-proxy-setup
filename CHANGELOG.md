@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 - 2026-06-30
+
+- Changed lifecycle mode to launch the watchdog through `wscript.exe` and `codex-proxy-watchdog-launcher.vbs`, hiding the PowerShell watchdog window.
+- Updated the watchdog installer to copy the hidden launcher, register the scheduled task against `wscript.exe`, and stop older visible watchdog PowerShell processes before reinstalling.
+
 ## 0.2.0 - 2026-06-30
 
 - Added lifecycle mode for laptops and other devices where the YYAPI proxy should run only while Codex is running.
